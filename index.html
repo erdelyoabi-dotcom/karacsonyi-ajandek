@@ -248,7 +248,7 @@ async function decryptGift(number){
   const iv=Uint8Array.from(meta.ivs[String(number)].match(/.{2}/g),b=>parseInt(b,16));
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(extractedPassword),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:meta.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
-  const response=await fetch(`assets/ajandek-${number}.bin`);
+  const response=await fetch(`ajandek-${number}.bin`);
   if(!response.ok) throw new Error('Az ajándékfájl nem található. Ellenőrizd, hogy az assets mappa is felkerült-e a tárhelyre.');
   const encrypted=await response.arrayBuffer();
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,encrypted);
