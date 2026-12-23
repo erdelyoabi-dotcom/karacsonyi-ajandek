@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12221d">
+<title>Boldog Karácsonyt! – Egy kis meglepetés</title>
+<style>
+:root{--forest:#12221d;--forest2:#1d332b;--cream:#f7f3e9;--paper:#fffdf7;--gold:#c8a966;--gold2:#e1c98f;--ink:#17231e;--muted:#6d766f;--line:#ded8c9;--green:#316d50;--cell:clamp(14px,3.8vw,27px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2b4539 0,#172d25 36%,#101d18 76%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+.page{width:min(1120px,calc(100% - 28px));margin:0 auto;padding:34px 0 56px}
+.hero{color:var(--cream);text-align:center;padding:24px 12px 30px;position:relative}
+.kicker{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(34px,6vw,58px);font-weight:500;letter-spacing:.015em;margin:12px 0 10px;color:#f5ebd6}
+.hero p{margin:0 auto;max-width:560px;color:#d7d4c8;font-size:17px;line-height:1.55}
+.ornament{color:var(--gold);font-size:18px;letter-spacing:.55em;margin:14px 0 0 0}
+.panel{background:var(--cream);border:1px solid rgba(200,169,102,.6);border-radius:20px;box-shadow:0 18px 55px rgba(0,0,0,.24);overflow:hidden}
+.intro{padding:22px 26px 18px;text-align:center;border-bottom:1px solid var(--line)}
+.intro h2{margin:0 0 7px;font-size:25px;font-weight:500;color:var(--forest)}
+.intro p{margin:0;color:var(--muted);font:14px/1.55 system-ui,sans-serif}
+.workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:26px;padding:26px}
+.board-area{min-width:0}
+.section-label{font:700 11px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#82734f;margin:0 0 12px}
+.board-shell{background:#e8e2d4;border:1px solid #d5cbb7;border-radius:14px;padding:14px;overflow-x:auto}
+.board{display:grid;grid-template-columns:repeat(19,var(--cell));grid-template-rows:repeat(15,var(--cell));gap:2px;width:max-content;margin:auto;background:#24332b;padding:5px;border-radius:8px}
+.cell{position:relative;width:var(--cell);height:var(--cell)}
+.cell input{appearance:none;-webkit-appearance:none;width:100%;height:100%;padding:0;border:1px solid #c9c4b7;border-radius:3px;background:#fffdf8;color:#18251f;text-align:center;text-transform:uppercase;font:700 clamp(9px,1.7vw,15px)/1 system-ui,sans-serif;outline:none;caret-color:transparent}
+.cell.secret input{background:#e1c98f;border-color:#a98847}
+.cell input:focus,.cell.active input{outline:2px solid #527b63;outline-offset:1px;z-index:2;background:#f4e5bb}
+.cell.solved input{background:#dce9dd;border-color:#7ca184}
+.cell.secret.solved input{background:#c6d9c6}
+.cell .secret-no{position:absolute;top:-3px;right:-2px;z-index:3;font:700 7px/1 system-ui,sans-serif;color:#44371e;pointer-events:none}
+.tip{margin:12px 3px 0;color:#6b756d;font:12px/1.5 system-ui,sans-serif}
+.clues{min-width:0}
+.clue-list{display:grid;grid-template-columns:1fr;gap:8px}
+.clue{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;font:14px/1.35 system-ui,sans-serif}
+.clue:hover{border-color:#b89a5c;transform:translateY(-1px)}
+.clue.active{background:#f1e8d3;border-color:#b99a5c;box-shadow:inset 3px 0 #b99a5c}
+.clue.done{background:#edf3eb;border-color:#b7cbb8}
+.num{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#213b30;color:#f4e7c7;font:700 12px system-ui,sans-serif}
+.clue.done .num{background:#477454}
+.clue-copy{display:block}
+.clue-arrow{color:#9a7c43;font-size:18px;font-weight:700;margin-right:2px}
+.clue-meta{display:block;color:#82877f;font-size:11px;margin-top:3px}
+.clue-check{font:700 15px system-ui,sans-serif;color:#477454;min-width:14px}
+.progress-row{display:flex;justify-content:space-between;align-items:center;margin:15px 2px 7px;font:12px system-ui,sans-serif;color:#657067}
+.progress{height:6px;border-radius:99px;background:#e4dfd2;overflow:hidden}
+.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#8e7444,#d1b56f);transition:width .25s}
+.success{display:none;margin:22px 26px 26px;padding:21px;border-radius:14px;border:1px solid #c8ad70;background:linear-gradient(135deg,#f8f0d9,#eee3c5);text-align:center;animation:rise .5s ease both}
+.success.show{display:block}
+.success h2{margin:0 0 8px;color:#21392e;font-size:24px;font-weight:500}
+.success p{margin:0;color:#5e604f;font:14px/1.5 system-ui,sans-serif}
+.password{margin:15px auto 13px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.password span{display:grid;place-items:center;width:37px;height:43px;border-radius:7px;background:#243b30;color:#f3e7c7;font:700 23px system-ui,sans-serif;box-shadow:0 3px 0 #9c824e}
+.answer-form{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:18px auto 10px}
+.answer-form input{width:min(270px,100%);border:1px solid #b9a36e;border-radius:999px;padding:12px 16px;background:#fffdf7;color:#17231e;font:600 14px system-ui,sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase;outline:none}
+.answer-form input:focus{box-shadow:0 0 0 3px rgba(185,154,92,.2)}
+.answer-feedback{min-height:18px;margin:8px 0 0;color:#9e3f36;font:12px/1.45 system-ui,sans-serif}
+.answer-feedback.good{color:#477454}
+.answer-form{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:18px auto 10px}
+.answer-form input{width:min(270px,100%);border:1px solid #b9a36e;border-radius:999px;padding:12px 16px;background:#fffdf7;color:#17231e;font:600 14px system-ui,sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase;outline:none}
+.answer-form input:focus{box-shadow:0 0 0 3px rgba(185,154,92,.2)}
+.answer-feedback{min-height:18px;margin:8px 0 0;color:#9e3f36;font:12px/1.45 system-ui,sans-serif}
+.answer-feedback.good{color:#477454}
+.btn{border:0;border-radius:999px;padding:12px 19px;background:#1d382d;color:#fff4dc;font:700 13px system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:#2d5742;transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.gifts{display:none;margin-top:24px;padding-top:24px;border-top:1px solid #d8cdb8}
+.gifts.show{display:block;animation:rise .45s ease both}
+.gifts h2{text-align:center;font-size:25px;font-weight:500;color:var(--forest);margin:0 0 7px}
+.gifts>p{text-align:center;color:var(--muted);font:13px/1.5 system-ui,sans-serif;margin:0 0 18px}
+.gift-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gift{border:1px solid #d9cfba;border-radius:14px;background:#fffdf7;padding:15px;text-align:center;min-width:0}
+.gift-icon{font-size:32px;line-height:1.3}
+.gift h3{margin:7px 0 9px;font-size:17px;font-weight:500;color:#25382e}
+.gift .btn{font-size:11px;padding:10px 12px}
+.gift-status{min-height:16px;margin-top:7px;color:#68756b;font:11px system-ui,sans-serif}
+.pdf-view{display:none;margin-top:12px;text-align:left}
+.pdf-view.show{display:block}
+.pdf-view iframe{width:100%;height:420px;border:1px solid #d8d0c0;border-radius:8px;background:white}
+.pdf-view a{display:inline-block;margin-top:7px;color:#315d45;font:12px system-ui,sans-serif}
+.footer{text-align:center;color:#c5c6b8;font:11px system-ui,sans-serif;padding:18px 8px 0;letter-spacing:.04em}
+.error{display:none;color:#9e3f36;font:12px/1.45 system-ui,sans-serif;margin:10px 0 0}
+.error.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}.clue-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.page{width:calc(100% - 16px);padding-top:15px}.hero{padding:18px 8px 22px}.hero p{font-size:15px}.intro{padding:18px 14px}.workspace{padding:15px 12px;gap:22px}.board-shell{padding:9px 5px}.clue-list{grid-template-columns:1fr}.clue{padding:9px 10px}.success{margin:16px 12px;padding:17px 12px}.gift-grid{grid-template-columns:1fr}.gift{display:grid;grid-template-columns:42px 1fr auto;align-items:center;text-align:left;gap:8px}.gift-icon{font-size:27px}.gift h3{margin:0}.gift .btn{white-space:nowrap}.gift-status{grid-column:1/-1}.pdf-view{grid-column:1/-1}.pdf-view iframe{height:360px}}
+
+/* Mobil: az eredeti elrendezés megtartása, kisebb nagyítás és jobban látható mezők */
+.clue{min-height:44px}
+.cell input{font-size:16px}
+@media(max-width:820px){
+  .workspace{grid-template-columns:1fr}
+  .clue-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  :root{--cell:clamp(13px,3.9vw,19px)}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .page{width:calc(100% - 12px);padding:10px 0 28px}
+  .hero{padding:14px 7px 17px}
+  h1{font-size:clamp(30px,9vw,40px);margin:8px 0}
+  .hero p{font-size:15px;line-height:1.45}
+  .intro{padding:15px 11px}
+  .intro h2{font-size:21px}
+  .intro p{font-size:13px}
+  .workspace{display:grid;grid-template-columns:1fr;padding:13px 9px;gap:16px}
+  .board-area{width:100%;min-width:0}
+  .section-label{margin-bottom:8px;font-size:10px}
+  .board-shell{width:100%;padding:8px 5px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .board{gap:1px;padding:4px;margin:0 auto}
+  .cell input{font-size:16px!important;line-height:1;font-weight:800;border:1px solid #aeb5aa;border-radius:2px;padding:0;min-width:0}
+  .cell.secret input{font-size:16px!important;background:#f2d17e;border:2px solid #775a25;color:#17251e;font-weight:900;box-shadow:inset 0 0 0 1px #fff5d8}
+  .cell .secret-no{top:-5px;right:-4px;min-width:13px;height:13px;padding:0 2px;display:grid;place-items:center;border-radius:50%;background:#213b30;color:#fff4dc;font:800 9px/1 system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1px #f8f1df}
+  .cell input:focus,.cell.active input{outline:2px solid #315d45;outline-offset:0;z-index:4}
+  .clues>.section-label{display:block}
+  .clue-list{display:grid;grid-template-columns:1fr;gap:7px}
+  .clue{min-height:48px;padding:10px 11px;gap:9px;font-size:14px}
+  .num{width:30px;height:30px;font-size:13px}
+  .clue-meta{font-size:11px}
+  .tip{font-size:12px;line-height:1.45;margin:9px 2px 0}
+  .progress-row{font-size:12px;margin:10px 2px 6px}
+  .success{margin:13px 8px 16px;padding:15px 10px}
+  .success h2{font-size:21px}
+  .success p{font-size:13px}
+  .answer-form{display:grid;grid-template-columns:1fr;margin:14px auto 8px;gap:8px}
+  .answer-form input{width:100%;min-height:48px;padding:12px 14px;font-size:16px;letter-spacing:.08em}
+  .answer-form .btn{min-height:48px;font-size:14px}
+  .answer-feedback{font-size:13px}
+  .gift-grid{grid-template-columns:1fr;gap:9px}
+  .gift{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:12px}
+  .gift .btn{grid-column:1/-1;width:100%;min-height:44px;font-size:13px}
+  .gift-status{grid-column:1/-1;font-size:12px}
+  .pdf-view{grid-column:1/-1}
+  .pdf-view iframe{height:55vh;min-height:300px}
+  .footer{font-size:10px;padding-top:12px}
+  input,button{touch-action:manipulation}
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div class="kicker">Egy kis karácsonyi meglepetés</div>
+    <h1>Boldog Karácsonyt!</h1>
+    <p>Három ajándék vár rád. Előbb idézz fel néhány közös emléket, és fejtsd meg a titkos szót!</p>
+    <div class="ornament">✦ ❧ ✦</div>
+  </header>
+  <section class="panel">
+    <div class="intro">
+      <h2>A karácsonyi keresztrejtvény</h2>
+      <p>Válassz egy meghatározást, majd írd be a megfejtést a rácsba. A keresztező betűk segítenek!</p>
+    </div>
+    <div class="workspace">
+      <section class="board-area">
+        <p class="section-label">A rejtvény rácsa</p>
+        <div class="board-shell"><div class="board" id="board" aria-label="Interaktív keresztrejtvény rácsa"></div></div>
+        <p class="tip">Tipp: koppints egy meghatározásra, majd kezdd el beírni a szót a kijelölt mezőkbe. A kurzor automatikusan továbblép. A számozott arany mezők betűiből áll össze a titkos szó.</p>
+      </section>
+      <section class="clues">
+        <p class="section-label">Meghatározások</p>
+        <div class="clue-list" id="clueList"></div>
+        <div class="progress-row"><span>Megfejtett szavak</span><strong id="progressText">0 / 9</strong></div>
+        <div class="progress"><span id="progressBar"></span></div>
+        <div class="error" id="puzzleError"></div>
+      </section>
+    </div>
+    <section class="success" id="success">
+      <h2>Ügyes vagy! Megvan a titkos szó. ✨</h2>
+      <p>A számozott arany mezők betűiből állítsd össze a titkos szót, majd írd be alább a megfejtést!</p>
+      <form class="answer-form" id="answerForm" autocomplete="off">
+        <input id="answerInput" type="text" placeholder="A titkos szó…" aria-label="A titkos szó megfejtése" maxlength="20" autocapitalize="characters" spellcheck="false" required>
+        <button class="btn" type="submit" id="unlockBtn">Megfejtés ellenőrzése</button>
+      </form>
+      <p class="answer-feedback" id="answerFeedback" aria-live="polite"></p>
+      <section class="gifts" id="gifts">
+        <h2>Három kis meglepetés 🎁</h2>
+        <p>Mindegyik ajándékot külön nyithatod ki.</p>
+        <div class="gift-grid">
+          <article class="gift" data-gift="1"><div class="gift-icon">🎁</div><h3>Első meglepetés</h3><button class="btn gift-btn">Ajándék felfedése</button><div class="gift-status"></div><div class="pdf-view"></div></article>
+          <article class="gift" data-gift="2"><div class="gift-icon">🎁</div><h3>Második meglepetés</h3><button class="btn gift-btn">Ajándék felfedése</button><div class="gift-status"></div><div class="pdf-view"></div></article>
+          <article class="gift" data-gift="3"><div class="gift-icon">🎁</div><h3>Harmadik meglepetés</h3><button class="btn gift-btn">Ajándék felfedése</button><div class="gift-status"></div><div class="pdf-view"></div></article>
+        </div>
+      </section>
+    </section>
+  </section>
+  <footer class="footer">Készült szeretettel, egy kis közös emlékből. ✦</footer>
+</main>
+<script>
+const CONFIG = {"cols":19,"rows":15,"entries":[{"id":1,"key":"pazmany","clue":"Az utca, ahol biciklizni tanultunk.","arrow":"→","length":16,"x":3,"y":2,"dir":"across","cells":[[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[12,2],[13,2],[14,2],[15,2],[16,2],[17,2],[18,2]]},{"id":2,"key":"oz","clue":"A mese, amelyet sokszor hallgattunk.","arrow":"↓","length":15,"x":4,"y":0,"dir":"down","cells":[[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9],[4,10],[4,11],[4,12],[4,13],[4,14]]},{"id":3,"key":"dream","clue":"Kedvenc együttesem.","arrow":"↓","length":12,"x":11,"y":0,"dir":"down","cells":[[11,0],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11]]},{"id":4,"key":"garazs","clue":"Aminek Bori biciklizés közben nekiment fejjel.","arrow":"→","length":10,"x":8,"y":8,"dir":"across","cells":[[8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[15,8],[16,8],[17,8]]},{"id":5,"key":"chevrolet","clue":"Az autó márkája, amellyel Olaszországba utaztunk.","arrow":"→","length":9,"x":7,"y":11,"dir":"across","cells":[[7,11],[8,11],[9,11],[10,11],[11,11],[12,11],[13,11],[14,11],[15,11]]},{"id":6,"key":"augusztus","clue":"Melyik hónap 22. napján van a születésnapom?","arrow":"↓","length":9,"x":17,"y":5,"dir":"down","cells":[[17,5],[17,6],[17,7],[17,8],[17,9],[17,10],[17,11],[17,12],[17,13]]},{"id":7,"key":"trambulin","clue":"Régi kedvenc kerti ugrálóeszközünk.","arrow":"→","length":9,"x":8,"y":4,"dir":"across","cells":[[8,4],[9,4],[10,4],[11,4],[12,4],[13,4],[14,4],[15,4],[16,4]]},{"id":8,"key":"vintage","clue":"Első akusztikus gitárom márkája.","arrow":"→","length":7,"x":0,"y":10,"dir":"across","cells":[[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10]]},{"id":9,"key":"tade","clue":"Egykori tengerimalacunk neve.","arrow":"→","length":4,"x":3,"y":8,"dir":"across","cells":[[3,8],[4,8],[5,8],[6,8]]}],"hashes":{"pazmany":"cf63d3a9f162d0057bdf921faeccb519ee9037ffc64940ca5ca631f641f7100e","oz":"266c13a805c1854c7866ef8090ab21b48962f5504e1ec3334aabde599d7b5a89","dream":"9330c4a531713746cbf7ae5d220f0237209d0b3dda66281b685e24cca8e67551","garazs":"b4e84714e18147c73c83a0209ba9cfd9d08a01110fc1d903ee0a47dc0bb921b1","chevrolet":"457880185b756a1b34ce991c3976cf5848123b96a3fcdd1911db8a8b96702b78","augusztus":"983de02cdb49f9ba560b6161eff791fd370d4dd97dc39720af1607c9efd10d52","trambulin":"eb57547928983be1cf01a05a42492e1c67bc5406a0526f350640234317a94e8c","vintage":"a0af4d7ce568c6cfea507a578c382417ed83c067131124ab430e371bd2685470","tade":"edfcf4f13484c60eedf520485678ecfad26721da4e72cf4b4f8b093e71ff340b"},"secret":[{"n":1,"x":14,"y":8},{"n":2,"x":4,"y":10},{"n":3,"x":11,"y":1},{"n":4,"x":4,"y":8},{"n":5,"x":7,"y":11},{"n":6,"x":17,"y":9},{"n":7,"x":4,"y":0},{"n":8,"x":16,"y":4},{"n":9,"x":9,"y":2}],"crypto":{"salt":"101b7d6ca4e67ef4f086f68bdd1c74ef","ivs":{"1":"4ff46fb33568d7333d7f7773","2":"dc427155a4dd7dcb20724cfa","3":"43c7b37d20a3f6c753e8b6de"},"iterations":310000}};
+const $ = (s,root=document)=>root.querySelector(s);
+const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+const cellMap = new Map();
+const cellNodes = new Map();
+let activeEntry = null;
+let extractedPassword = '';
+let objectUrls = [];
+
+for (const entry of CONFIG.entries) {
+  entry.cells = Array.from({length:entry.length},(_,i)=> entry.dir==='across' ? [entry.x+i,entry.y] : [entry.x,entry.y+i]);
+  entry.cells.forEach(([x,y])=>cellMap.set(`${x},${y}`,true));
+}
+const secretMap = new Map(CONFIG.secret.map(s=>[`${s.x},${s.y}`,s.n]));
+const board = $('#board');
+board.style.gridTemplateColumns = `repeat(${CONFIG.cols}, var(--cell))`;
+board.style.gridTemplateRows = `repeat(${CONFIG.rows}, var(--cell))`;
+
+const sortedCells = [...cellMap.keys()].map(k=>k.split(',').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+for (const [x,y] of sortedCells) {
+  const key=`${x},${y}`;
+  const wrap=document.createElement('div'); wrap.className='cell';
+  wrap.style.gridColumn=String(x+1); wrap.style.gridRow=String(y+1);
+  if(secretMap.has(key)){
+    wrap.classList.add('secret');
+    const badge=document.createElement('span'); badge.className='secret-no'; badge.textContent=secretMap.get(key); wrap.appendChild(badge);
+  }
+  const input=document.createElement('input'); input.type='text'; input.maxLength=1; input.autocomplete='off'; input.autocapitalize='characters'; input.spellcheck=false; input.inputMode='text'; input.dataset.key=key; input.setAttribute('aria-label',`Rácsmező ${x+1}, ${y+1}`);
+  input.addEventListener('focus',()=>{
+    const belongs=activeEntry && activeEntry.cells.some(([cx,cy])=>cx===x&&cy===y);
+    if(!belongs){ const next=CONFIG.entries.find(item=>item.cells.some(([cx,cy])=>cx===x&&cy===y)); if(next) selectEntry(next.id,false); }
+    else highlightEntry(activeEntry);
+  });
+  input.addEventListener('input',()=>{
+    const raw=input.value;
+    const chars=normalize(raw);
+    input.value=chars ? chars.slice(-1) : '';
+    updateState();
+    if(input.value && activeEntry){
+      const idx=activeEntry.cells.findIndex(([cx,cy])=>cx===x&&cy===y);
+      if(idx>=0 && idx<activeEntry.cells.length-1) focusCell(activeEntry.cells[idx+1]);
+    }
+  });
+  input.addEventListener('paste',e=>{
+    if(!activeEntry) return;
+    const pasted=normalize(e.clipboardData?.getData('text') || '');
+    if(!pasted) return;
+    e.preventDefault();
+    const startIndex=activeEntry.cells.findIndex(([cx,cy])=>cx===x&&cy===y);
+    if(startIndex<0) return;
+    const chars=[...pasted].slice(0,activeEntry.length-startIndex);
+    chars.forEach((char,offset)=>{
+      const [tx,ty]=activeEntry.cells[startIndex+offset];
+      cellNodes.get(`${tx},${ty}`).value=char;
+    });
+    updateState();
+    const nextIndex=Math.min(startIndex+chars.length,activeEntry.cells.length-1);
+    focusCell(activeEntry.cells[nextIndex]);
+  });
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Backspace' && !input.value && activeEntry){
+      e.preventDefault(); const idx=activeEntry.cells.findIndex(([cx,cy])=>cx===x&&cy===y); if(idx>0){const prev=activeEntry.cells[idx-1]; focusCell(prev); const p=cellNodes.get(`${prev[0]},${prev[1]}`); p.value=''; updateState();}
+    } else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+      e.preventDefault(); const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; focusCell([x+d[0],y+d[1]]);
+    }
+  });
+  wrap.appendChild(input); board.appendChild(wrap); cellNodes.set(key,input);
+}
+
+function highlightEntry(entry){
+  $$('.cell',board).forEach(n=>n.classList.remove('active'));
+  if(!entry) return;
+  entry.cells.forEach(([x,y])=>{const input=cellNodes.get(`${x},${y}`);if(input)input.parentElement.classList.add('active');});
+}
+function focusCell(pos){
+  const node=cellNodes.get(`${pos[0]},${pos[1]}`);
+  if(node){try{node.focus({preventScroll:true});}catch(_){node.focus();}}
+}
+function selectEntry(id,focus=true){
+  activeEntry=CONFIG.entries.find(e=>e.id===id);
+  if(!activeEntry) return;
+  $$('.clue').forEach(n=>n.classList.toggle('active',Number(n.dataset.id)===id));
+  highlightEntry(activeEntry);
+  if(focus && activeEntry) focusCell(activeEntry.cells[0]);
+}
+
+const clueList=$('#clueList');
+for(const entry of CONFIG.entries){
+  const button=document.createElement('button'); button.type='button'; button.className='clue'; button.dataset.id=entry.id;
+  button.innerHTML=`<span class="num">${entry.arrow}</span><span class="clue-copy"><span>${entry.clue}</span><span class="clue-meta">${entry.length} betű</span></span><span class="clue-check" aria-hidden="true"></span>`;
+  button.addEventListener('click',()=>selectEntry(entry.id)); clueList.appendChild(button);
+}
+selectEntry(CONFIG.entries[0].id,false);
+
+async function sha256(text){
+  const bytes=new TextEncoder().encode(text);
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+let validationVersion=0;
+async function updateState(){
+  const version=++validationVersion;
+  let solved=0;
+  for(const entry of CONFIG.entries){
+    const word=entry.cells.map(([x,y])=>cellNodes.get(`${x},${y}`).value).join('');
+    const isSolved=word.length===entry.length && await sha256(word)===CONFIG.hashes[entry.key];
+    if(version!==validationVersion) return;
+    const clue=$(`.clue[data-id="${entry.id}"]`);
+    clue.classList.toggle('done',isSolved);
+    $('.clue-check',clue).textContent=isSolved?'✓':'';
+    if(isSolved) solved++;
+    entry.cells.forEach(([x,y])=>{const input=cellNodes.get(`${x},${y}`); input.parentElement.classList.toggle('solved',isSolved);});
+  }
+  $('#progressText').textContent=`${solved} / ${CONFIG.entries.length}`;
+  $('#progressBar').style.width=`${solved/CONFIG.entries.length*100}%`;
+  if(solved===CONFIG.entries.length) revealPassword();
+}
+function revealPassword(){
+  if($('#success').classList.contains('show')) return;
+  const raw=CONFIG.secret.map(s=>cellNodes.get(`${s.x},${s.y}`).value).join('');
+  extractedPassword=normalize(raw);
+  $('#success').classList.add('show');
+  $('#answerInput').focus();
+  $('#success').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+$('#answerForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const typed=normalize($('#answerInput').value);
+  const feedback=$('#answerFeedback');
+  if(!extractedPassword){feedback.textContent='Előbb fejtsd meg a keresztrejtvényt!';return;}
+  if(typed!==extractedPassword){
+    feedback.classList.remove('good');
+    feedback.textContent='Ez még nem a helyes megfejtés. Nézd meg a számozott arany mezőket!';
+    $('#answerInput').select();
+    return;
+  }
+  feedback.classList.add('good');
+  feedback.textContent='Helyes megfejtés! Kinyíltak az ajándékok. 🎁';
+  $('#answerInput').disabled=true;
+  $('#unlockBtn').textContent='Sikeres feloldás';
+  $('#unlockBtn').disabled=true;
+  $('#gifts').classList.add('show');
+  $('#gifts').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+async function decryptGift(number){
+  const meta=CONFIG.crypto;
+  const salt=Uint8Array.from(meta.salt.match(/.{2}/g),b=>parseInt(b,16));
+  const iv=Uint8Array.from(meta.ivs[String(number)].match(/.{2}/g),b=>parseInt(b,16));
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(extractedPassword),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:meta.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const response=await fetch(`ajandek-${number}.bin`);
+  if(!response.ok) throw new Error('Az ajándékfájl nem található. Ellenőrizd, hogy az assets mappa is felkerült-e a tárhelyre.');
+  const encrypted=await response.arrayBuffer();
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,encrypted);
+  return new Blob([plain],{type:'application/pdf'});
+}
+
+$$('.gift').forEach(card=>{
+  $('.gift-btn',card).addEventListener('click',async()=>{
+    const n=Number(card.dataset.gift),btn=$('.gift-btn',card),status=$('.gift-status',card),view=$('.pdf-view',card);
+    btn.disabled=true; btn.textContent='Megnyitás…'; status.textContent='Az ajándék visszafejtése…';
+    try{
+      const blob=await decryptGift(n); const url=URL.createObjectURL(blob); objectUrls.push(url);
+      const frame=document.createElement('iframe'); frame.title=`${n}. ajándékutalvány`; frame.src=url;
+      const link=document.createElement('a'); link.href=url; link.download=`ajandekutalvany-${n}.pdf`; link.textContent='PDF letöltése';
+      view.appendChild(frame); view.appendChild(link); view.classList.add('show');
+      btn.textContent='Ajándék megnyitva'; status.textContent='Boldog karácsonyt!';
+    }catch(err){
+      btn.disabled=false; btn.textContent='Próbáld újra'; status.textContent=''; status.style.color='#9e3f36'; status.textContent=err.message || 'Nem sikerült megnyitni a PDF-et.';
+    }
+  });
+});
+window.addEventListener('beforeunload',()=>objectUrls.forEach(URL.revokeObjectURL));
+</script>
+</body>
+</html>
